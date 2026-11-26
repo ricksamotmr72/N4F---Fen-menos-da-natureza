@@ -1,0 +1,167 @@
+/* =========================================================
+   Tempestade ao Vivo — estilos
+   ========================================================= */
+:root {
+  --glass: rgba(12, 20, 32, .58);
+  --line: rgba(190, 215, 255, .16);
+  --txt: #e8f0fb;
+  --muted: #9fb2c8;
+  --accent: #8fc3ff;
+  --bolt: #ffe27a;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+  width: 100%; height: 100%; overflow: hidden;
+  background: #05080d; color: var(--txt);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+button { font: inherit; color: inherit; }
+.hidden { display: none !important; }
+kbd { font-family: inherit; font-size: 11px; padding: 1px 6px; border-radius: 5px; border: 1px solid var(--line); color: var(--muted); }
+
+/* ---------- Camadas da cena ----------
+   stage (fundo + vídeo + tornado) → tint (color grading) → vignette → fx (efeitos) */
+#stage { position: fixed; top: -4%; left: -4%; width: 108%; height: 108%; will-change: transform; } /* sobra p/ o tremor */
+#demoBg { position: absolute; inset: 0; } /* gradiente definido em js/scene.js */
+#cam {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  object-fit: cover; transform: scaleX(-1);   /* espelho */
+  opacity: 0; transition: opacity 1.2s ease;
+}
+#cam.on { opacity: 1; }
+#tornado { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+#tint { position: fixed; inset: 0; pointer-events: none; mix-blend-mode: multiply; }
+#vignette, #fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+
+/* ---------- Tela de boas-vindas ---------- */
+#welcome {
+  position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; padding: 24px;
+  background: radial-gradient(ellipse at center, rgba(5, 9, 15, .35), rgba(3, 6, 10, .8));
+  transition: opacity .8s ease, visibility .8s;
+}
+#welcome.gone { opacity: 0; visibility: hidden; }
+
+.card {
+  max-width: 560px; width: 100%; text-align: center; padding: 40px 36px 30px; border-radius: 28px;
+  background: linear-gradient(160deg, rgba(28, 42, 62, .62), rgba(10, 16, 26, .72));
+  border: 1px solid var(--line);
+  backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+  box-shadow: 0 30px 80px rgba(0, 0, 0, .55), inset 0 1px 0 rgba(255, 255, 255, .06);
+}
+.badge {
+  display: inline-block; margin-bottom: 18px; padding: 6px 12px; border-radius: 99px;
+  font-size: 12px; letter-spacing: .18em; text-transform: uppercase;
+  color: var(--accent); border: 1px solid rgba(143, 195, 255, .3);
+}
+h1 { font-size: clamp(34px, 6vw, 54px); line-height: 1.02; font-weight: 800; letter-spacing: -.02em; margin-bottom: 14px; }
+h1 span {
+  display: block; color: transparent;
+  background: linear-gradient(90deg, #cfe4ff, #7fb0ff 50%, var(--bolt));
+  -webkit-background-clip: text; background-clip: text;
+}
+.lead { color: var(--muted); font-size: 16px; line-height: 1.55; margin: 0 auto 26px; max-width: 440px; }
+
+.cta {
+  display: inline-flex; align-items: center; gap: 10px; cursor: pointer; border: 0; border-radius: 16px;
+  padding: 16px 26px; font-size: 17px; font-weight: 700; color: #0b1420;
+  background: linear-gradient(135deg, #fff, #bcd8ff);
+  box-shadow: 0 10px 30px rgba(127, 176, 255, .35);
+  transition: transform .15s ease; animation: pulse 2.6s infinite;
+}
+.cta:hover { transform: translateY(-2px) scale(1.02); }
+.cta:disabled { opacity: .7; cursor: wait; animation: none; }
+@keyframes pulse {
+  0%   { box-shadow: 0 10px 30px rgba(127, 176, 255, .35), 0 0 0 0 rgba(143, 195, 255, .45); }
+  70%  { box-shadow: 0 10px 30px rgba(127, 176, 255, .35), 0 0 0 18px rgba(143, 195, 255, 0); }
+  100% { box-shadow: 0 10px 30px rgba(127, 176, 255, .35), 0 0 0 0 rgba(143, 195, 255, 0); }
+}
+.chk { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 20px; color: var(--muted); font-size: 14px; cursor: pointer; }
+.chk input { width: 16px; height: 16px; accent-color: var(--accent); }
+.fine { margin-top: 16px; font-size: 12.5px; color: #7f93aa; }
+.file-warn { margin-top: 18px; padding: 12px 14px; border-radius: 12px; font-size: 14px; line-height: 1.5; text-align: left;
+  background: rgba(255, 190, 70, .12); border: 1px solid rgba(255, 190, 70, .35); color: #ffe2a8; }
+
+#errBox { text-align: left; }
+#errBox h2 { font-size: 22px; margin-bottom: 10px; text-align: center; }
+#errBox p { color: var(--muted); line-height: 1.55; margin-bottom: 12px; }
+#errBox ol { color: #c9d6e6; line-height: 1.7; padding-left: 22px; margin-bottom: 20px; font-size: 15px; }
+#errBox .row { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+.ghost { cursor: pointer; border-radius: 14px; padding: 12px 18px; font-size: 15px; font-weight: 600; background: rgba(255, 255, 255, .07); border: 1px solid var(--line); }
+.ghost:hover { background: rgba(255, 255, 255, .13); }
+
+/* ---------- Barra de controles ---------- */
+#bar {
+  position: fixed; left: 50%; bottom: 22px; z-index: 10; transform: translateX(-50%);
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: center;
+  padding: 10px 12px; border-radius: 20px; max-width: calc(100vw - 24px);
+  background: var(--glass); border: 1px solid var(--line);
+  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  box-shadow: 0 14px 40px rgba(0, 0, 0, .4);
+  transition: opacity .4s ease, transform .4s ease;
+}
+#bar.off { opacity: 0; transform: translate(-50%, 30px); pointer-events: none; }
+
+.slider { display: flex; flex-direction: column; gap: 6px; padding: 4px 10px 4px 6px; min-width: 210px; }
+.slider .top { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; font-size: 12px; color: var(--muted); }
+.slider .top b { color: var(--txt); font-size: 13px; font-weight: 700; white-space: nowrap; }
+input[type=range] {
+  -webkit-appearance: none; appearance: none; width: 100%; height: 6px; border-radius: 6px; outline: none; cursor: pointer;
+  background: linear-gradient(90deg, var(--accent) 0%, var(--bolt) var(--p, 55%), rgba(255, 255, 255, .16) var(--p, 55%));
+}
+input[type=range]::-webkit-slider-thumb {
+  -webkit-appearance: none; width: 18px; height: 18px; border-radius: 50%; background: #fff;
+  box-shadow: 0 0 0 4px rgba(143, 195, 255, .3), 0 2px 6px rgba(0, 0, 0, .4);
+}
+input[type=range]::-moz-range-thumb {
+  width: 18px; height: 18px; border: 0; border-radius: 50%; background: #fff;
+  box-shadow: 0 0 0 4px rgba(143, 195, 255, .3), 0 2px 6px rgba(0, 0, 0, .4);
+}
+.sep { width: 1px; height: 34px; background: var(--line); }
+
+.btn {
+  display: inline-flex; align-items: center; gap: 8px; cursor: pointer; white-space: nowrap;
+  border-radius: 13px; padding: 10px 14px; font-size: 14px; font-weight: 600;
+  background: rgba(255, 255, 255, .06); border: 1px solid var(--line);
+  transition: background .15s, transform .1s;
+}
+.btn:hover { background: rgba(255, 255, 255, .14); }
+.btn:active { transform: scale(.96); }
+.btn .ic { font-size: 17px; line-height: 1; }
+.btn.icon { padding: 10px 11px; }
+.btn.on { background: rgba(143, 195, 255, .2); border-color: rgba(143, 195, 255, .45); }
+.btn.bolt { background: linear-gradient(135deg, rgba(255, 226, 122, .95), rgba(255, 190, 70, .95)); color: #2a1d00; border-color: transparent; }
+.btn.bolt:hover { filter: brightness(1.08); }
+
+@media (max-width: 760px) {
+  .btn .lbl { display: none; }
+  .btn { padding: 10px 12px; }
+  .slider { min-width: 170px; }
+  .sep { display: none; }
+}
+
+/* Interface oculta: botão fantasma aparece ao mexer o mouse */
+#showUi { position: fixed; top: 16px; right: 16px; z-index: 11; opacity: 0; pointer-events: none; transition: opacity .4s; }
+body.ui-hidden #showUi { pointer-events: auto; }
+body.ui-hidden.active #showUi { opacity: .9; }
+body.ui-hidden:not(.active) { cursor: none; }
+
+/* ---------- Feedback ---------- */
+#shutter { position: fixed; inset: 0; z-index: 30; background: #fff; opacity: 0; pointer-events: none; }
+#shutter.go { animation: shut .45s ease-out; }
+@keyframes shut { from { opacity: .85; } to { opacity: 0; } }
+
+#toast {
+  position: fixed; top: 22px; left: 50%; z-index: 31; transform: translate(-50%, -20px);
+  opacity: 0; pointer-events: none; padding: 10px 18px; border-radius: 14px; font-size: 14px;
+  background: var(--glass); border: 1px solid var(--line);
+  backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  transition: opacity .3s, transform .3s;
+}
+#toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+@media (prefers-reduced-motion: reduce) {
+  .cta { animation: none; }
+}

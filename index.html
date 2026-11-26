@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Filtro de câmera em tempo real que simula uma tempestade: chuva, vento, relâmpagos e trovões.">
+  <title>Tempestade ao Vivo — Filtro de Câmera</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script type="module" src="js/main.js"></script>
+</head>
+<body>
+
+  <!-- Cena: vídeo → tornado (atrás das pessoas) → color grading → vinheta → efeitos -->
+  <div id="stage">
+    <div id="demoBg"></div>
+    <video id="cam" playsinline muted autoplay></video>
+    <canvas id="tornado"></canvas>
+  </div>
+  <div id="tint"></div>
+  <canvas id="vignette"></canvas>
+  <canvas id="fx"></canvas>
+
+  <!-- Boas-vindas -->
+  <div id="welcome">
+    <div class="card">
+      <div id="introBox">
+        <div class="badge">Fenômenos da Natureza</div>
+        <h1>Tempestade <span>ao Vivo</span></h1>
+        <p class="lead">Um filtro de câmera em tempo real que coloca a turma no meio de uma tempestade: chuva intensa, ventania, relâmpagos e trovões.</p>
+        <button id="startBtn" class="cta">⚡ Iniciar Câmera / Entrar na Tempestade</button>
+        <label class="chk"><input type="checkbox" id="sndChk" checked> Ativar som ambiente (chuva e trovões)</label>
+        <p class="fine">🔒 A imagem da câmera é processada só no seu navegador. Nada é gravado nem enviado.</p>
+        <p id="fileWarn" class="file-warn" hidden>
+          ⚠️ Esta página foi aberta direto do arquivo (<b>file://</b>) e não vai funcionar assim.
+          No VS Code, clique com o botão direito em <b>index.html</b> → <b>Open with Live Server</b>.
+        </p>
+      </div>
+      <div id="errBox" class="hidden">
+        <h2 id="errTitle"></h2>
+        <p id="errText"></p>
+        <ol id="errSteps"></ol>
+        <div class="row">
+          <button id="retryBtn" class="ghost">🔄 Tentar novamente</button>
+          <button id="noCamBtn" class="ghost">🌧️ Continuar sem câmera</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Controles -->
+  <div id="bar" class="off">
+    <div class="slider">
+      <div class="top"><span>Intensidade</span><b id="lvlName">Tempestade</b></div>
+      <input id="intensity" type="range" min="0" max="100" value="55" aria-label="Intensidade da tempestade">
+    </div>
+    <div class="sep"></div>
+    <button id="boltBtn" class="btn bolt" title="Disparar raio agora (R)"><span class="ic">⚡</span><span class="lbl">Disparar Raio Agora</span></button>
+    <button id="tornadoBtn" class="btn" title="Formar tornado (T)"><span class="ic">🌪️</span><span class="lbl">Formar Tornado</span></button>
+    <button id="snapBtn" class="btn" title="Tirar foto (F)"><span class="ic">📸</span><span class="lbl">Tirar Foto</span></button>
+    <button id="sndBtn" class="btn icon" title="Ligar som (M)"><span class="ic">🔇</span></button>
+    <button id="fsBtn" class="btn icon" title="Tela cheia"><span class="ic">⛶</span></button>
+    <button id="hideBtn" class="btn icon" title="Ocultar interface (H)"><span class="ic">👁️</span></button>
+  </div>
+  <button id="showUi" class="btn" title="Mostrar interface (H)"><span class="ic">🎛️</span><span class="lbl">Mostrar controles</span></button>
+
+  <div id="shutter"></div>
+  <div id="toast"></div>
+
+  <!-- Módulos JS não carregam em file:// — avisa o usuário -->
+  <script>
+    if (location.protocol === 'file:') {
+      document.getElementById('fileWarn').hidden = false;
+      document.getElementById('startBtn').disabled = true;
+    }
+  </script>
+</body>
+</html>
